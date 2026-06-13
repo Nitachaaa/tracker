@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moj dnevnik napretka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#0C110F;
+    --bg-2:#0F1614;
+    --card:rgba(255,255,255,0.045);
+    --card-2:rgba(255,255,255,0.06);
+    --ink:#E9F1EC;
+    --muted:#8F9D96;
+    --line:rgba(255,255,255,0.10);
+    --line-2:rgba(255,255,255,0.16);
+    --green:#8FE9A6;       /* mint primary */
+    --green-deep:#6FDD92;  /* deeper mint (hover / data text) */
+    --green-soft:#BFF2CE;  /* pale mint (rings, soft accents) */
+    --clay:#C4F560;        /* lime pop */
+    --clay-soft:#7FA93C;   /* muted lime (borders) */
+    --blue:#86A8F2;
+    --teal:#5BCBC2;
+    --shadow:0 10px 34px rgba(0,0,0,.45);
+    --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+    --r:18px;
+    --display:"Space Grotesk",system-ui,sans-serif;
+    --body:"Inter",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body);
+    background:
+      radial-gradient(1100px 560px at 112% -8%, rgba(143,233,166,.16), transparent 58%),
+      radial-gradient(840px 520px at -12% 4%, rgba(91,203,194,.12), transparent 56%),
+      radial-gradient(700px 700px at 50% 120%, rgba(196,245,96,.06), transparent 60%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:28px 20px 80px}
+
+  /* Header */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .brand .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--clay);font-weight:600;margin-bottom:4px}
+  .brand h1{font-family:var(--display);font-weight:500;font-size:30px;line-height:1.05;letter-spacing:-.01em}
+  .brand h1 em{font-style:normal;color:var(--green)}
+  .today{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
+  .today b{display:block;font-family:var(--display);font-size:18px;color:var(--ink);font-weight:500;text-transform:capitalize}
+
+  /* Tabs */
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px;border-radius:999px;margin-bottom:22px;box-shadow:var(--shadow-sm)}
+  .tab{flex:1;border:none;background:transparent;font-family:var(--body);font-weight:600;font-size:14px;color:var(--muted);padding:10px 8px;border-radius:999px;cursor:pointer;transition:.2s;letter-spacing:.01em}
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:var(--green);color:#0C110F;box-shadow:0 6px 18px rgba(143,233,166,.28)}
+
+  /* Panels */
+  .panel{display:none;animation:fade .35s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{font-family:var(--display);font-weight:500;font-size:19px;margin-bottom:2px;letter-spacing:-.01em}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+
+  /* Stats row */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow-sm)}
+  .stat .label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .stat .val{font-family:var(--display);font-size:26px;font-weight:500;line-height:1.1;margin-top:6px}
+  .stat .val small{font-size:13px;color:var(--muted);font-weight:400}
+  .stat .val.down{color:var(--green)}
+  .stat .val.up{color:var(--clay)}
+
+  /* Forms */
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+  .field label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  input,select{font-family:var(--body);font-size:14.5px;color:var(--ink);background:var(--card-2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;width:100%;transition:.15s}
+  input:focus,select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(143,233,166,.22)}
+  input::placeholder{color:#6E7A74}
+  select option{background:#121916;color:var(--ink)}
+  .btn{font-family:var(--body);font-weight:600;font-size:14px;border:none;border-radius:11px;padding:11px 16px;cursor:pointer;transition:.18s;white-space:nowrap}
+  .btn-primary{background:var(--green);color:#0C110F;box-shadow:0 6px 16px rgba(143,233,166,.22)}
+  .btn-primary:hover{background:var(--green-deep);transform:translateY(-1px)}
+  .btn-clay{background:var(--clay);color:#1B2406}
+  .btn-clay:hover{background:#d4ff78;transform:translateY(-1px)}
+  .btn-ghost{background:transparent;border:1px solid var(--line-2);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--green);color:var(--green)}
+  .btn-sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
+
+  /* Chart */
+  .chart-wrap{margin-top:6px;border-radius:14px;overflow:hidden}
+  svg.chart{display:block;width:100%;height:auto}
+  .empty{text-align:center;color:var(--muted);font-size:13.5px;padding:28px 10px;background:rgba(255,255,255,0.03);border:1px dashed var(--line-2);border-radius:14px}
+
+  /* Lists */
+  .list{list-style:none;margin-top:4px}
+  .list li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .list li:last-child{border-bottom:none}
+  .li-main{flex:1;min-width:0}
+  .li-main .t{font-weight:500;font-size:14.5px}
+  .li-main .d{font-size:12px;color:var(--muted)}
+  .li-val{font-family:var(--display);font-size:16px;font-weight:500}
+  .x{border:none;background:transparent;color:#6E7A74;cursor:pointer;font-size:17px;line-height:1;padding:4px 6px;border-radius:8px;transition:.15s}
+  .x:hover{color:var(--clay);background:rgba(196,245,96,.12)}
+
+  /* Food meals */
+  .meal{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:rgba(255,255,255,0.035)}
+  .meal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .meal-head .name{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:16px;font-weight:500}
+  .meal-head .dot{width:9px;height:9px;border-radius:50%}
+  .meal-head .kcal{font-size:12.5px;color:var(--muted);font-weight:600}
+  .meal .add{display:flex;gap:8px;margin-top:6px}
+  .meal .add input.nm{flex:2}
+  .meal .add input.kc{flex:1;min-width:70px}
+  .food-list{list-style:none}
+  .food-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;font-size:13.5px;border-bottom:1px dashed var(--line)}
+  .food-list li:last-child{border-bottom:none}
+  .food-list .fk{color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .daynav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .daynav .label{font-family:var(--display);font-size:17px;font-weight:500;text-transform:capitalize}
+  .total-bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+  .total-bar .big{font-family:var(--display);font-size:30px;font-weight:500}
+  .total-bar .big small{font-size:14px;color:var(--muted)}
+  .goalbox{font-size:12.5px;color:var(--muted)}
+  .progress{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:10px}
+  .progress > span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green-soft),var(--green));transition:width .4s}
+
+  /* Weekly ribbon */
+  .ribbon{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:6px}
+  .day{border:1px solid var(--line);border-radius:13px;padding:11px 6px;text-align:center;background:rgba(255,255,255,0.035);position:relative}
+  .day .dn{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .day .tag{font-size:10.5px;margin-top:7px;color:#5C6862;font-weight:500;min-height:14px}
+  .day.pilates{background:linear-gradient(165deg,rgba(196,245,96,.14),rgba(143,233,166,.06));border-color:var(--clay-soft)}
+  .day.pilates .tag{color:var(--clay);font-weight:600}
+  .day.today{box-shadow:0 0 0 2px var(--green) inset}
+  .day.today .dn{color:var(--green)}
+
+  /* Exercises */
+  .ex{display:flex;align-items:flex-start;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
+  .ex:last-child{border-bottom:none}
+  .ex .chk{flex-shrink:0;width:26px;height:26px;border-radius:8px;border:2px solid var(--line-2);background:rgba(255,255,255,0.04);cursor:pointer;display:grid;place-items:center;margin-top:2px;transition:.15s;padding:0}
+  .ex .chk:hover{border-color:var(--green)}
+  .ex .chk.on{background:var(--green);border-color:var(--green)}
+  .ex .chk svg{width:14px;height:14px;stroke:#0C110F;stroke-width:3;fill:none;opacity:0;transition:.15s}
+  .ex .chk.on svg{opacity:1}
+  .ex .body{flex:1}
+  .ex .body .nm{font-weight:600;font-size:14.5px}
+  .ex .body .ds{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .ex.on .body .nm{color:var(--green)}
+  .focus-pill{display:inline-block;background:rgba(196,245,96,.16);color:var(--clay);font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;letter-spacing:.03em}
+
+  .note{font-size:12px;color:var(--muted);background:rgba(143,233,166,.07);border-left:3px solid var(--green);padding:10px 13px;border-radius:0 10px 10px 0;margin-top:14px;line-height:1.55}
+  .hidden{display:none!important}
+  .loading{text-align:center;padding:60px 0;color:var(--muted);font-family:var(--display);font-size:18px}
+  .datafoot{margin-top:26px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px}
+  .datafoot .df-text{font-size:12.5px;color:var(--muted);line-height:1.55}
+  .datafoot .df-text b{color:var(--ink)}
+  .datafoot .df-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .datafoot .df-status{font-size:12px;color:var(--green);min-height:14px;font-weight:500}
+  @media(max-width:480px){
+    .brand h1{font-size:25px}
+    .stat .val{font-size:22px}
+    .tab{font-size:12.5px;padding:9px 4px}
+    .meal .add{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="eyebrow">Lični dnevnik</div>
+      <h1>You can <em>do it</em></h1>
+    </div>
+    <div class="today">
+      <span>Danas je</span>
+      <b id="todayLabel">—</b>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tezina">Težina</button>
+    <button class="tab" data-tab="hrana">Hrana</button>
+    <button class="tab" data-tab="trening">Trening</button>
+  </div>
+
+  <div id="app"><div class="loading">Učitavam tvoje podatke…</div></div>
+
+  <!-- ============ TEŽINA ============ -->
+  <div class="panel" id="tezina" hidden>
+    <div class="stats" id="weightStats"></div>
+
+    <div class="card">
+      <h2>Kretanje težine</h2>
+      <p class="sub">Tvoja linija kroz vreme. Trudi se da meriš u isto doba dana.</p>
+      <div id="weightChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>Upiši merenje</h2>
+      <p class="sub">Dodaj koliko si imao/la danas (ili izaberi drugi datum).</p>
+      <div class="row">
+        <div class="field" style="flex:1.2">
+          <label>Datum</label>
+          <input type="date" id="wDate">
+        </div>
+        <div class="field">
+          <label>Težina (kg)</label>
+          <input type="number" id="wKg" inputmode="decimal" step="0.1" placeholder="npr. 72.4">
+        </div>
+        <button class="btn btn-primary" id="wAdd">Sačuvaj</button>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <div class="field">
+          <label>Tvoj cilj (kg) — opciono, ti biraš</label>
+          <input type="number" id="wGoal" inputmode="decimal" step="0.1" placeholder="postavi po želji">
+        </div>
+        <button class="btn btn-ghost" id="wGoalSave">Postavi cilj</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Istorija merenja</h2>
+      <p class="sub">Najnovije na vrhu.</p>
+      <ul class="list" id="weightList"></ul>
+    </div>
+  </div>
+
+  <!-- ============ HRANA ============ -->
+  <div class="panel" id="hrana" hidden>
+    <div class="card">
+      <div class="daynav">
+        <button class="btn btn-ghost btn-sm" id="fPrev">‹ Prethodni</button>
+        <span class="label" id="fDayLabel">—</span>
+        <button class="btn btn-ghost btn-sm" id="fNext">Sledeći ›</button>
+      </div>
+      <div id="meals"></div>
+      <div class="total-bar">
+        <div class="big" id="fTotal">0 <small>kcal ukupno</small></div>
+        <div class="goalbox" id="fGoalBox"></div>
+      </div>
+      <div class="progress" id="fProgressWrap" hidden><span id="fProgress" style="width:0%"></span></div>
+      <div class="row" style="margin-top:16px">
+        <div class="field">
+          <label>Dnevni cilj kalorija — opciono, ti ga postavljaš</label>
+          <input type="number" id="fGoalInput" inputmode="numeric" placeholder="ostavi prazno ako ne želiš cilj">
+        </div>
+        <button class="btn btn-ghost" id="fGoalSave">Sačuvaj cilj</button>
+      </div>
+      <div class="note">Ovo je tvoj alat za praćenje — brojevi koje vidiš su isključivo ono što ti uneseš. Slobodno koristi onoliko ili onako malo koliko ti prija.</div>
+    </div>
+  </div>
+
+  <!-- ============ TRENING ============ -->
+  <div class="panel" id="trening" hidden>
+    <div class="card">
+      <h2>Tvoja nedelja</h2>
+      <p class="sub">Pilates je već upisan ponedeljkom i sredom.</p>
+      <div class="ribbon" id="ribbon"></div>
+    </div>
+
+    <div class="card">
+      <h2>Vežbe za stomak <span class="focus-pill">fokus</span></h2>
+      <p class="sub">Označi šta si uradio/la danas. Broj ponavljanja prilagodi sebi.</p>
+      <div id="abList"></div>
+      <div class="note" id="absDoneNote"></div>
+    </div>
+
+    <div class="card">
+      <h2>Upiši trening</h2>
+      <p class="sub">Zabeleži šta si danas radio/la.</p>
+      <div class="row">
+        <div class="field" style="flex:1.1">
+          <label>Datum</label>
+          <input type="date" id="tDate">
+        </div>
+        <div class="field">
+          <label>Vrsta</label>
+          <select id="tType">
+            <option>Pilates</option>
+            <option>Stomak / Core</option>
+            <option>Kardio</option>
+            <option>Snaga</option>
+            <option>Istezanje</option>
+            <option>Drugo</option>
+          </select>
+        </div>
+        <div class="field" style="max-width:110px">
+          <label>Trajanje (min)</label>
+          <input type="number" id="tMin" inputmode="numeric" placeholder="45">
+        </div>
+        <div class="field" style="max-width:130px">
+          <label>Intenzitet</label>
+          <select id="tInt">
+            <option value="0.8">Lako</option>
+            <option value="1" selected>Umereno</option>
+            <option value="1.25">Intenzivno</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div class="field">
+          <label>Beleška (opciono)</label>
+          <input type="text" id="tNote" placeholder="kako je prošlo, osećaj…">
+        </div>
+        <button class="btn btn-clay" id="tAdd">Dodaj</button>
+      </div>
+      <div class="note">Kad upišeš trajanje, uz trening se prikazuje okvirna procena potrošenih kalorija (na osnovu vrste vežbe, intenziteta i tvoje poslednje upisane težine). To je gruba orijentacija, ne tačan broj.</div>
+    </div>
+
+    <div class="card">
+      <h2>Istorija treninga</h2>
+      <p class="sub">Najnovije na vrhu.</p>
+      <ul class="list" id="trainList"></ul>
+    </div>
+  </div>
+
+  <footer class="datafoot">
+    <div class="df-text"><b>Tvoji podaci</b> se čuvaju u ovom pregledaču, na ovom uređaju. Napravi rezervnu kopiju da ti budu sigurni — i da ih po potrebi preneseš na drugi uređaj.</div>
+    <div class="df-btns">
+      <button class="btn btn-ghost btn-sm" id="exportBtn">Izvezi (backup)</button>
+      <button class="btn btn-ghost btn-sm" id="importBtn">Uvezi backup</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <div class="df-status" id="dfStatus"></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- storage helpers ----------
+     Tries, in order: Claude artifact store (window.storage) → browser localStorage
+     (persists in a normal browser like Safari/Chrome) → in-memory (last resort). */
+  var mem = {};
+  var LS = "mojtracker:";
+  var hasWinStore = (typeof window !== "undefined" && window.storage && typeof window.storage.get === "function");
+  var hasLS = (function(){ try{ var k="__t"+Date.now(); window.localStorage.setItem(k,"1"); window.localStorage.removeItem(k); return true; }catch(e){ return false; } })();
+
+  async function sget(key){
+    if(hasWinStore){ try{ var r=await window.storage.get(key); return r?JSON.parse(r.value):null; }catch(e){ return null; } }
+    if(hasLS){ try{ var v=window.localStorage.getItem(LS+key); return v?JSON.parse(v):null; }catch(e){ return null; } }
+    return key in mem ? mem[key] : null;
+  }
+  async function sset(key,val){
+    if(hasWinStore){ try{ await window.storage.set(key, JSON.stringify(val)); return; }catch(e){} }
+    if(hasLS){ try{ window.localStorage.setItem(LS+key, JSON.stringify(val)); return; }catch(e){} }
+    mem[key]=val;
+  }
+
+  // Gather every stored key into one object (for backup).
+  async function exportData(){
+    var out={};
+    if(hasWinStore){
+      try{ var res=await window.storage.list(); var keys=(res&&res.keys)?res.keys:[];
+        for(var i=0;i<keys.length;i++){ var r=await window.storage.get(keys[i]); if(r) out[keys[i]]=JSON.parse(r.value); } }catch(e){}
+    } else if(hasLS){
+      for(var j=0;j<window.localStorage.length;j++){ var k=window.localStorage.key(j);
+        if(k && k.indexOf(LS)===0){ try{ out[k.slice(LS.length)]=JSON.parse(window.localStorage.getItem(k)); }catch(e){} } }
+    } else { out=Object.assign({},mem); }
+    return out;
+  }
+  async function importData(obj){
+    var keys=Object.keys(obj||{});
+    for(var i=0;i<keys.length;i++){ await sset(keys[i], obj[keys[i]]); }
+  }
+
+  /* ---------- date utils ---------- */
+  function iso(d){ var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),da=String(d.getDate()).padStart(2,"0"); return y+"-"+m+"-"+da; }
+  function todayISO(){ return iso(new Date()); }
+  var DOW=["Nedelja","Ponedeljak","Utorak","Sreda","Četvrtak","Petak","Subota"];
+  var DOW_SHORT=["Ned","Pon","Uto","Sre","Čet","Pet","Sub"];
+  var MON=["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
+  function prettyDate(isoStr){ var p=isoStr.split("-"); return parseInt(p[2],10)+". "+MON[parseInt(p[1],10)-1]; }
+  function prettyFull(isoStr){ var d=new Date(isoStr+"T00:00:00"); return DOW[d.getDay()]+", "+prettyDate(isoStr); }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+  /* ---------- state ---------- */
+  var S = {
+    weights: [],          // {id,date,kg}
+    weightGoal: null,
+    foodGoal: null,
+    foodDate: todayISO(),
+    trainings: [],        // {id,date,type,min,note}
+    absDone: {}           // { "abs:DATE": {exId:true} } cached per loaded date
+  };
+
+  var MEALS = [
+    {key:"dorucak", name:"Doručak", color:"#8FE9A6"},
+    {key:"rucak",   name:"Ručak",   color:"#C4F560"},
+    {key:"vecera",  name:"Večera",  color:"#5BCBC2"},
+    {key:"uzina",   name:"Užina",   color:"#86A8F2"}
+  ];
+
+  var ABS = [
+    {id:"plank", nm:"Daska (plank)", ds:"Telo u pravoj liniji, oslonac na podlaktice. Stisni trbuh i drži dah miran."},
+    {id:"deadbug", nm:"Mrtvi bubašvab (dead bug)", ds:"Leži na leđima, naizmenično spuštaj suprotnu ruku i nogu, donji deo leđa uz pod."},
+    {id:"crunch", nm:"Trbušnjak (crunch)", ds:"Podiži ramena ka kolenima, ne vuci vrat — pokret vodi iz stomaka."},
+    {id:"legraise", nm:"Podizanje nogu", ds:"Leži, podiži ispružene noge ka gore i kontroliši spuštanje."},
+    {id:"twist", nm:"Ruski zaokret (twist)", ds:"Sedi blago nagnut unazad, rotiraj trup levo-desno."},
+    {id:"sideplank", nm:"Bočna daska", ds:"Oslonac na jedan lakat, kukovi gore, telo u liniji. Uradi obe strane."},
+    {id:"bicycle", nm:"Biciklo", ds:"Naizmenično lakat ka suprotnom kolenu, sporo i kontrolisano."},
+    {id:"mountain", nm:"Penjanje (mountain climbers)", ds:"Iz pozicije sklopa naizmenično privlači kolena ka grudima."}
+  ];
+
+  // Okvirne MET vrednosti (umeren intenzitet) — koriste se samo za grubu procenu potrošnje.
+  var MET = { "Pilates":3.0, "Stomak / Core":3.8, "Kardio":7.0, "Snaga":5.0, "Istezanje":2.3, "Drugo":4.0 };
+
+  // Vrati najbližu upisanu težinu na ili pre datuma treninga (fallback: najranija).
+  function weightForDate(date){
+    if(S.weights.length===0) return null;
+    var sw=sortedWeights(), chosen=null;
+    for(var i=0;i<sw.length;i++){ if(sw[i].date<=date) chosen=sw[i].kg; }
+    return chosen!=null ? chosen : sw[0].kg;
+  }
+  // kcal ≈ MET × težina(kg) × trajanje(h) × faktor intenziteta
+  function estimateBurn(t){
+    if(!t.min) return null;
+    var w=weightForDate(t.date); if(w==null) return null;
+    var met=MET[t.type]||4.0, f=parseFloat(t.intensity)||1;
+    return Math.round(met*f*w*(t.min/60));
+  }
+
+  /* ---------- load ---------- */
+  async function load(){
+    var w = await sget("weights"); if(Array.isArray(w)) S.weights=w;
+    var wg = await sget("weightGoal"); if(wg!=null) S.weightGoal=wg;
+    var fg = await sget("foodGoal"); if(fg!=null) S.foodGoal=fg;
+    var tr = await sget("trainings"); if(Array.isArray(tr)) S.trainings=tr;
+    document.getElementById("app").classList.add("hidden");
+    document.querySelectorAll(".panel").forEach(function(p){ p.hidden=false; });
+    initFixedDates();
+    renderAll();
+  }
+
+  function initFixedDates(){
+    document.getElementById("todayLabel").textContent = DOW[new Date().getDay()];
+    document.getElementById("wDate").value = todayISO();
+    document.getElementById("tDate").value = todayISO();
+    if(S.weightGoal!=null) document.getElementById("wGoal").value=S.weightGoal;
+    if(S.foodGoal!=null){ document.getElementById("fGoalInput").value=S.foodGoal; }
+  }
+
+  /* ---------- TEŽINA ---------- */
+  function sortedWeights(){ return S.weights.slice().sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; }); }
+
+  function renderWeightStats(){
+    var sw=sortedWeights(), el=document.getElementById("weightStats");
+    if(sw.length===0){ el.innerHTML=""; return; }
+    var first=sw[0].kg, last=sw[sw.length-1].kg, diff=last-first;
+    var dirClass = diff<0?"down":diff>0?"up":"";
+    var diffTxt = (diff>0?"+":"")+diff.toFixed(1);
+    var goalTxt="—", goalSmall="cilj nije postavljen";
+    if(S.weightGoal!=null){ var togo=last-S.weightGoal; goalTxt=S.weightGoal.toFixed(1); goalSmall=(togo>0?togo.toFixed(1)+" kg do cilja":togo<0?"ispod cilja":"cilj dostignut"); }
+    el.innerHTML =
+      '<div class="stat"><div class="label">Trenutno</div><div class="val">'+last.toFixed(1)+'<small> kg</small></div></div>'+
+      '<div class="stat"><div class="label">Promena</div><div class="val '+dirClass+'">'+diffTxt+'<small> kg</small></div></div>'+
+      '<div class="stat"><div class="label">Cilj</div><div class="val">'+goalTxt+'<small> '+(S.weightGoal!=null?"kg":"")+'</small></div><div class="d" style="font-size:11px;color:var(--muted);margin-top:3px">'+goalSmall+'</div></div>';
+  }
+
+  function renderWeightChart(){
+    var box=document.getElementById("weightChart"), sw=sortedWeights();
+    if(sw.length===0){ box.innerHTML='<div class="empty">Još nema merenja. Upiši prvo ispod i linija će se pojaviti.</div>'; return; }
+    if(sw.length===1){ box.innerHTML='<div class="empty">Imaš jedno merenje ('+sw[0].kg.toFixed(1)+' kg). Dodaj još da vidiš liniju.</div>'; return; }
+    var W=600,H=220,pad=34, padR=44, padT=18, padB=30;
+    var kgs=sw.map(function(d){return d.kg;});
+    var min=Math.min.apply(null,kgs), max=Math.max.apply(null,kgs);
+    if(S.weightGoal!=null){ min=Math.min(min,S.weightGoal); max=Math.max(max,S.weightGoal); }
+    if(max-min<1){ var mid=(max+min)/2; min=mid-1; max=mid+1; }
+    var range=max-min, padV=range*0.15; min-=padV; max+=padV; range=max-min;
+    var n=sw.length;
+    function X(i){ return pad + (i/(n-1))*(W-pad-padR); }
+    function Y(v){ return padT + (1-(v-min)/range)*(H-padT-padB); }
+    var pts=sw.map(function(d,i){ return [X(i),Y(d.kg)]; });
+    var line=pts.map(function(p,i){ return (i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1); }).join(" ");
+    var area=line+" L"+pts[n-1][0].toFixed(1)+" "+(H-padB)+" L"+pts[0][0].toFixed(1)+" "+(H-padB)+" Z";
+    var dots=pts.map(function(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.2" fill="#fff" stroke="var(--green)" stroke-width="2"/>'; }).join("");
+    // goal line
+    var goalSvg="";
+    if(S.weightGoal!=null){ var gy=Y(S.weightGoal).toFixed(1); goalSvg='<line x1="'+pad+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="var(--clay)" stroke-width="1.4" stroke-dasharray="5 5"/><text x="'+(W-padR+4)+'" y="'+(parseFloat(gy)+4)+'" font-size="11" fill="var(--clay)" font-family="DM Sans">cilj</text>'; }
+    // y labels
+    var yl="";
+    [max-padV*0+min+range*0.1, (min+max)/2, max-range*0.1].forEach(function(){});
+    [0,0.5,1].forEach(function(t){ var v=min+range*0.5*0 + (max - t*(max-min)); var yy=Y(v).toFixed(1); yl+='<text x="'+(W-padR+4)+'" y="'+(parseFloat(yy)+4)+'" font-size="10.5" fill="var(--muted)" font-family="DM Sans" opacity="'+(S.weightGoal!=null?0:1)+'">'+v.toFixed(1)+'</text>'; });
+    // x labels (first, mid, last)
+    function xlab(i){ return '<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" font-size="10.5" fill="var(--muted)" font-family="DM Sans" text-anchor="middle">'+prettyDate(sw[i].date)+'</text>'; }
+    var xl=xlab(0)+(n>2?xlab(Math.floor((n-1)/2)):"")+xlab(n-1);
+    // last value label
+    var lastP=pts[n-1];
+    var lastLbl='<text x="'+lastP[0].toFixed(1)+'" y="'+(lastP[1]-10).toFixed(1)+'" font-size="13" font-weight="600" fill="var(--green-deep)" font-family="Fraunces" text-anchor="end">'+sw[n-1].kg.toFixed(1)+'</text>';
+    box.innerHTML =
+      '<div class="chart-wrap"><svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+
+      '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--green)" stop-opacity="0.22"/><stop offset="1" stop-color="var(--green)" stop-opacity="0"/></linearGradient></defs>'+
+      '<path d="'+area+'" fill="url(#g1)"/>'+
+      goalSvg+
+      '<path d="'+line+'" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+
+      dots+lastLbl+xl+
+      '</svg></div>';
+  }
+
+  function renderWeightList(){
+    var el=document.getElementById("weightList");
+    var sw=sortedWeights().reverse();
+    if(sw.length===0){ el.innerHTML='<li style="color:var(--muted);font-size:13px;border:none">Nema unosa.</li>'; return; }
+    el.innerHTML = sw.map(function(d,idx){
+      var prevDiff="";
+      var realIdx=sw.length-1-idx;
+      if(realIdx>0){ var prev=sortedWeights()[realIdx-1].kg; var dd=d.kg-prev; prevDiff=(dd>0?"+":"")+dd.toFixed(1)+" kg"; }
+      return '<li><div class="li-main"><div class="t">'+prettyFull(d.date)+'</div><div class="d">'+(prevDiff?("u odnosu na prethodno: "+prevDiff):"prvo merenje")+'</div></div>'+
+        '<div class="li-val">'+d.kg.toFixed(1)+' kg</div>'+
+        '<button class="x" data-del-weight="'+d.id+'" aria-label="Obriši">✕</button></li>';
+    }).join("");
+  }
+
+  function renderWeight(){ renderWeightStats(); renderWeightChart(); renderWeightList(); }
+
+  /* ---------- HRANA ---------- */
+  function foodKey(date){ return "food:"+date; }
+  var foodCache={};
+  async function getFood(date){
+    if(foodCache[date]) return foodCache[date];
+    var data = await sget(foodKey(date));
+    if(!data){ data={dorucak:[],rucak:[],vecera:[],uzina:[]}; }
+    MEALS.forEach(function(m){ if(!Array.isArray(data[m.key])) data[m.key]=[]; });
+    foodCache[date]=data; return data;
+  }
+  async function saveFood(date){ await sset(foodKey(date), foodCache[date]); }
+
+  async function renderFood(){
+    document.getElementById("fDayLabel").textContent = (S.foodDate===todayISO()? "Danas — ":"")+prettyFull(S.foodDate);
+    var data = await getFood(S.foodDate);
+    var total=0;
+    var html = MEALS.map(function(m){
+      var items=data[m.key];
+      var sum=items.reduce(function(a,b){return a+(b.kcal||0);},0); total+=sum;
+      var li = items.length? items.map(function(it){
+        return '<li><span>'+esc(it.name)+'</span><span style="display:flex;gap:10px;align-items:center"><span class="fk">'+(it.kcal||0)+' kcal</span><button class="x" data-del-food="'+m.key+'|'+it.id+'">✕</button></span></li>';
+      }).join("") : '<li style="color:#5C6862;border:none">Još ništa upisano.</li>';
+      return '<div class="meal">'+
+        '<div class="meal-head"><div class="name"><span class="dot" style="background:'+m.color+'"></span>'+m.name+'</div><div class="kcal">'+sum+' kcal</div></div>'+
+        '<ul class="food-list">'+li+'</ul>'+
+        '<div class="add"><input class="nm" type="text" placeholder="namirnica / jelo" data-food-name="'+m.key+'"><input class="kc" type="number" inputmode="numeric" placeholder="kcal" data-food-kcal="'+m.key+'"><button class="btn btn-ghost btn-sm" data-food-add="'+m.key+'">Dodaj</button></div>'+
+        '</div>';
+    }).join("");
+    document.getElementById("meals").innerHTML=html;
+    document.getElementById("fTotal").innerHTML = total+' <small>kcal ukupno</small>';
+
+    var gb=document.getElementById("fGoalBox"), pw=document.getElementById("fProgressWrap"), pr=document.getElementById("fProgress");
+    if(S.foodGoal!=null && S.foodGoal>0){
+      var pct=Math.min(100, Math.round(total/S.foodGoal*100));
+      gb.innerHTML = 'tvoj cilj: <b style="color:var(--ink)">'+S.foodGoal+'</b> kcal';
+      pw.hidden=false; pr.style.width=pct+"%";
+    } else { gb.textContent="cilj nije postavljen"; pw.hidden=true; }
+  }
+
+  /* ---------- TRENING ---------- */
+  function renderRibbon(){
+    var el=document.getElementById("ribbon"), todayDow=new Date().getDay();
+    // Monday-first ordering
+    var order=[1,2,3,4,5,6,0];
+    el.innerHTML = order.map(function(dow){
+      var pil = (dow===1||dow===3);
+      var isToday = dow===todayDow;
+      return '<div class="day'+(pil?" pilates":"")+(isToday?" today":"")+'"><div class="dn">'+DOW_SHORT[dow]+'</div><div class="tag">'+(pil?"Pilates":"")+'</div></div>';
+    }).join("");
+  }
+
+  var absCache={};
+  function absKey(date){ return "abs:"+date; }
+  async function getAbs(date){
+    if(absCache[date]) return absCache[date];
+    var d = await sget(absKey(date)); if(!d) d={};
+    absCache[date]=d; return d;
+  }
+  async function renderAbs(){
+    var date=todayISO();
+    var done = await getAbs(date);
+    var el=document.getElementById("abList");
+    el.innerHTML = ABS.map(function(x){
+      var on=!!done[x.id];
+      return '<div class="ex'+(on?" on":"")+'"><button class="chk'+(on?" on":"")+'" data-ab="'+x.id+'"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></button>'+
+        '<div class="body"><div class="nm">'+x.nm+'</div><div class="ds">'+x.ds+'</div></div></div>';
+    }).join("");
+    var count=ABS.filter(function(x){return done[x.id];}).length;
+    var note=document.getElementById("absDoneNote");
+    if(count===0){ note.textContent="Kreni od jedne vežbe — i to se računa. Označiš je čim je uradiš."; }
+    else { note.textContent="Danas si uradio/la "+count+" od "+ABS.length+" vežbi za stomak. Svaka čast."; }
+  }
+
+  function renderTrainList(){
+    var el=document.getElementById("trainList");
+    var tr=S.trainings.slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
+    if(tr.length===0){ el.innerHTML='<li style="color:var(--muted);font-size:13px;border:none">Nema upisanih treninga.</li>'; return; }
+    el.innerHTML = tr.map(function(t){
+      var meta=[prettyFull(t.date)]; if(t.min) meta.push(t.min+" min"); if(t.note) meta.push(esc(t.note));
+      var burn=estimateBurn(t);
+      return '<li><div class="li-main"><div class="t">'+esc(t.type)+'</div><div class="d">'+meta.join(" · ")+'</div></div>'+
+        (burn!=null?'<div class="li-val" style="color:var(--clay);font-size:15px">≈ '+burn+' <small style="font-size:11px;color:var(--muted);font-weight:400">kcal</small></div>':'')+
+        '<button class="x" data-del-train="'+t.id+'">✕</button></li>';
+    }).join("");
+  }
+
+  function renderTraining(){ renderRibbon(); renderAbs(); renderTrainList(); }
+
+  /* ---------- render all ---------- */
+  function renderAll(){ renderWeight(); renderFood(); renderTraining(); }
+
+  /* ---------- events ---------- */
+  // tabs
+  document.querySelectorAll(".tab").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(b){b.classList.remove("active");});
+      btn.classList.add("active");
+      document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active");});
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  // weight add
+  document.getElementById("wAdd").addEventListener("click", async function(){
+    var date=document.getElementById("wDate").value || todayISO();
+    var kg=parseFloat(document.getElementById("wKg").value);
+    if(isNaN(kg)||kg<=0){ document.getElementById("wKg").focus(); return; }
+    // replace if same date exists
+    S.weights = S.weights.filter(function(w){return w.date!==date;});
+    S.weights.push({id:uid(),date:date,kg:Math.round(kg*10)/10});
+    await sset("weights", S.weights);
+    document.getElementById("wKg").value="";
+    renderWeight();
+  });
+  document.getElementById("wGoalSave").addEventListener("click", async function(){
+    var v=parseFloat(document.getElementById("wGoal").value);
+    S.weightGoal = isNaN(v)? null : Math.round(v*10)/10;
+    await sset("weightGoal", S.weightGoal);
+    renderWeight();
+  });
+  document.getElementById("weightList").addEventListener("click", async function(e){
+    var id=e.target.getAttribute("data-del-weight"); if(!id) return;
+    S.weights=S.weights.filter(function(w){return w.id!==id;});
+    await sset("weights", S.weights); renderWeight();
+  });
+
+  // food day nav
+  function shiftDay(n){ var d=new Date(S.foodDate+"T00:00:00"); d.setDate(d.getDate()+n); S.foodDate=iso(d); renderFood(); }
+  document.getElementById("fPrev").addEventListener("click", function(){ shiftDay(-1); });
+  document.getElementById("fNext").addEventListener("click", function(){ shiftDay(1); });
+
+  // food add/delete (delegated)
+  document.getElementById("meals").addEventListener("click", async function(e){
+    var addKey=e.target.getAttribute("data-food-add");
+    if(addKey){
+      var nameI=document.querySelector('[data-food-name="'+addKey+'"]');
+      var kcalI=document.querySelector('[data-food-kcal="'+addKey+'"]');
+      var name=(nameI.value||"").trim(); var kcal=parseInt(kcalI.value,10);
+      if(!name){ nameI.focus(); return; }
+      var data=await getFood(S.foodDate);
+      data[addKey].push({id:uid(),name:name,kcal:isNaN(kcal)?0:kcal});
+      await saveFood(S.foodDate); renderFood();
+      return;
+    }
+    var del=e.target.getAttribute("data-del-food");
+    if(del){
+      var parts=del.split("|"), mk=parts[0], fid=parts[1];
+      var data2=await getFood(S.foodDate);
+      data2[mk]=data2[mk].filter(function(it){return it.id!==fid;});
+      await saveFood(S.foodDate); renderFood();
+    }
+  });
+  document.getElementById("meals").addEventListener("keydown", function(e){
+    if(e.key==="Enter"){ var k=e.target.getAttribute("data-food-name")||e.target.getAttribute("data-food-kcal"); if(k){ var btn=document.querySelector('[data-food-add="'+k+'"]'); if(btn) btn.click(); } }
+  });
+  document.getElementById("fGoalSave").addEventListener("click", async function(){
+    var v=parseInt(document.getElementById("fGoalInput").value,10);
+    S.foodGoal = isNaN(v)? null : v;
+    await sset("foodGoal", S.foodGoal); renderFood();
+  });
+
+  // abs toggle
+  document.getElementById("abList").addEventListener("click", async function(e){
+    var btn=e.target.closest("[data-ab]"); if(!btn) return;
+    var id=btn.getAttribute("data-ab"), date=todayISO();
+    var done=await getAbs(date); done[id]=!done[id]; if(!done[id]) delete done[id];
+    await sset(absKey(date), done); renderAbs();
+  });
+
+  // training add/delete
+  document.getElementById("tAdd").addEventListener("click", async function(){
+    var date=document.getElementById("tDate").value||todayISO();
+    var type=document.getElementById("tType").value;
+    var min=parseInt(document.getElementById("tMin").value,10);
+    var intensity=document.getElementById("tInt").value;
+    var note=(document.getElementById("tNote").value||"").trim();
+    S.trainings.push({id:uid(),date:date,type:type,min:isNaN(min)?null:min,intensity:intensity,note:note});
+    await sset("trainings", S.trainings);
+    document.getElementById("tMin").value=""; document.getElementById("tNote").value="";
+    renderTrainList();
+  });
+  document.getElementById("trainList").addEventListener("click", async function(e){
+    var id=e.target.getAttribute("data-del-train"); if(!id) return;
+    S.trainings=S.trainings.filter(function(t){return t.id!==id;});
+    await sset("trainings", S.trainings); renderTrainList();
+  });
+
+  // ---- backup / restore ----
+  function downloadJSON(filename, obj){
+    var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },150);
+  }
+  function dfStatus(msg, ok){
+    var s=document.getElementById("dfStatus");
+    s.textContent=msg; s.style.color = ok===false ? "var(--clay)" : "var(--green)";
+    setTimeout(function(){ if(s.textContent===msg) s.textContent=""; }, 4000);
+  }
+  document.getElementById("exportBtn").addEventListener("click", async function(){
+    var data=await exportData();
+    if(!Object.keys(data).length){ dfStatus("Još nema podataka za izvoz.", false); return; }
+    var d=new Date(), p=function(n){return String(n).padStart(2,"0");};
+    downloadJSON("moj-tracker-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json", data);
+    dfStatus("Rezervna kopija je preuzeta.");
+  });
+  document.getElementById("importBtn").addEventListener("click", function(){ document.getElementById("importFile").click(); });
+  document.getElementById("importFile").addEventListener("change", function(e){
+    var file=e.target.files && e.target.files[0];
+    var input=e.target;
+    if(!file){ return; }
+    var reader=new FileReader();
+    reader.onload=async function(){
+      try{
+        var obj=JSON.parse(reader.result);
+        await importData(obj);
+        foodCache={}; absCache={};
+        await load();
+        dfStatus("Podaci su uspešno uvezeni.");
+      }catch(err){ dfStatus("Ova datoteka nije ispravna rezervna kopija.", false); }
+      input.value="";
+    };
+    reader.readAsText(file);
+  });
+
+  // first panel active
+  document.getElementById("tezina").classList.add("active");
+
+  load();
+})();
+</script>
+</body>
+</html>
